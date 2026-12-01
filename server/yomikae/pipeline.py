@@ -67,7 +67,7 @@ def decode_image(data: bytes) -> np.ndarray:
                 bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
                 im = Image.alpha_composite(bg, im)
             return np.asarray(im.convert("RGB"))
-    except (UnidentifiedImageError, OSError, ValueError) as e:
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, RuntimeError) as e:
         raise BadImage(str(e) or "could not decode image") from e
     except Image.DecompressionBombError as e:
         raise BadImage(f"image has more pixels than the limit of {MAX_PIXELS}: {e}") from e

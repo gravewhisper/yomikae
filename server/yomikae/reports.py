@@ -25,7 +25,7 @@ def image_size(data: bytes) -> tuple[int, int] | None:
     try:
         with Image.open(io.BytesIO(data), formats=tuple(INPUT_FORMATS)) as im:
             return im.size
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, RuntimeError, Image.DecompressionBombError):
         return None
 
 
@@ -42,7 +42,7 @@ def parse_areas(raw: str) -> list[dict]:
                 raise ValueError(a)
             parsed.append({"box": box, "bubble_index": index})
         return parsed
-    except (ValueError, TypeError, KeyError) as e:
+    except (ValueError, TypeError, KeyError, OverflowError) as e:
         raise BadReport(f"areas: expected at most {MAX_AREAS} of {{box: [x0, y0, x1, y1] as fractions, bubble_index}}, got {raw[:200]!r}") from e
 
 
@@ -85,7 +85,7 @@ def image_extension(data: bytes) -> str:
     try:
         with Image.open(io.BytesIO(data), formats=tuple(INPUT_FORMATS)) as im:
             fmt = im.format or ""
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, RuntimeError, Image.DecompressionBombError):
         fmt = ""
     if fmt:
         return INPUT_FORMATS.get(fmt, fmt.lower())
