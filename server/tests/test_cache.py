@@ -12,7 +12,7 @@ from conftest import png_bytes
 
 from yomikae.cache import ContextStore, PageCache, prune_stale
 from yomikae.model import ContextLine
-from yomikae.pipeline import PIPELINE_VERSION, Engine
+from yomikae.pipeline import PIPELINE_VERSION, TRANSLATION_VERSION, Engine
 
 LEGACY = "ab" * 32
 
@@ -340,7 +340,7 @@ def test_a_line_the_reader_fixed_stays_fixed_through_two_version_bumps(client, s
     (tmp_path / "v1" / first["page_id"] / "result.json").write_text(json.dumps(first))
 
     for version in (2, 3):
-        prune_stale(tmp_path / f"v{version}", translation_version=1)
+        prune_stale(tmp_path / f"v{version}", translation_version=TRANSLATION_VERSION)
         again = open_page_under(version)
         assert again["bubbles"][0]["translation"] == "Fixed by the reader"
         assert again["fixed"] == [0], f"the fix lost its priority after bump {version - 1}"
@@ -352,7 +352,7 @@ def test_a_carried_page_opened_in_another_work_leaves_its_old_work(client, synth
     image = {"image": ("p.png", png_bytes(synthetic_pages[0][0]), "image/png")}
     for version, key in ((1, "work"), (2, "other")):
         if version == 2:
-            prune_stale(tmp_path / "v2", translation_version=1)
+            prune_stale(tmp_path / "v2", translation_version=TRANSLATION_VERSION)
         cache = PageCache(tmp_path / f"v{version}", engine.translator.name)
         monkeypatch.setattr(engine, "cache", cache)
         monkeypatch.setattr(engine, "context", ContextStore())
