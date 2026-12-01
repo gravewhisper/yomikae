@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import io
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from hypothesis import settings
 from PIL import Image
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
@@ -17,6 +19,10 @@ from make_test_page import make_page  # noqa: E402
 from yomikae.config import BUBBLE_MODEL_PATH, DETECTOR_PATH, LAMA_PATH  # noqa: E402
 
 MODEL_FILES = (DETECTOR_PATH, LAMA_PATH, BUBBLE_MODEL_PATH)
+
+settings.register_profile("ci", derandomize=True, database=None)
+if os.environ.get("CI"):
+    settings.load_profile("ci")
 
 
 class MissingModel:

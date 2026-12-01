@@ -12,5 +12,6 @@ __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
+.hypothesis/
 
 server/fonts/animeace2_*
