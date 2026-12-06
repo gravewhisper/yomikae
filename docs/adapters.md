@@ -2,7 +2,7 @@
 
 A site adapter tells the extension which images on one site are manga pages, which URLs to fetch for each page, how pages group into one work, and which pages come next. Sites without an adapter use the default adapter, which [sites.md](sites.md) describes along with the built-in adapters.
 
-This guide covers adapters you build into your own copy of the extension. This repo accepts adapters only for the platforms the [contributor rules](../AGENTS.md#site-adapters) allow.
+This guide covers adapters you build into your own copy of the extension. This repo accepts adapters only for the platforms the [contributor rules](../CONTRIBUTING.md#rules) allow.
 
 ## How the build finds adapters
 

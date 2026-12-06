@@ -38,7 +38,7 @@ Other options:
 - `--replay RUN_DIR` reuses the translations of an earlier run. Use it whenever you compare typesetting, see [Hold translations fixed](#hold-translations-fixed).
 - `--limit N` runs the first N pages of each work, for a smoke run.
 
-Compare a finished change against a run of the base commit with the same translator. [AGENTS.md](../AGENTS.md#benchmarks) has the rules that keep the held-out pages unseen.
+Compare a finished change against a run of the base commit with the same translator. Keep the held-out pages unseen, as [Avoid these mistakes](#avoid-these-mistakes) explains.
 
 ## Measure translation with translation_bench.py
 
@@ -319,7 +319,7 @@ On 2026-10-28 the removal of the squeezed dialogue face was checked on all 214 O
 
 **Import the code you mean to test.** In a worktree, run the tools with `PYTHONPATH=$PWD` from `server/`, as for the tests. A shared venv otherwise imports `yomikae` from the checkout it was installed from. Both tools print the path and commit they imported at the start, and store them in `meta.json`.
 
-**Keep held-out pages out of development.** Don't debug from held-out renders or tune thresholds against them. [AGENTS.md](../AGENTS.md#benchmarks) has the full rules.
+**Keep held-out pages out of development.** Don't debug from held-out renders or tune thresholds against them. Develop on other pages, as [A development set check](#a-development-set-check) describes.
 
 **Load one model at a time in LM Studio.** With a second model loaded, even on the CPU, requests to the first failed with HTTP 400 "Channel Error" several times a minute. To test another model, stop the server, unload the current model, load the candidate, run the bench, then swap back.
 

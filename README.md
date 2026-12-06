@@ -225,7 +225,7 @@ These are planned but not built yet:
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change. [AGENTS.md](AGENTS.md) covers the layout, the tests, and the rules for contributors and AI coding agents.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change, run the tests, and the rules for contributors. [docs/architecture.md](docs/architecture.md) covers the layout.
 
 ## License
 

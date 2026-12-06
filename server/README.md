@@ -101,10 +101,10 @@ Detection, balloon segmentation, OCR, and inpainting share one GPU lock. Transla
 ## Tests
 
 ```sh
-.venv/bin/python -m pytest
+CUDA_VISIBLE_DEVICES= PYTHONPATH=$PWD .venv/bin/python -m pytest -q
 ```
 
-The command in [AGENTS.md](../AGENTS.md) hides the GPU with `CUDA_VISIBLE_DEVICES=`, so the tests run on the CPU next to a running server and LLM.
+`CUDA_VISIBLE_DEVICES=` hides the GPU, so the tests run on the CPU next to a running server and LLM. Add `-m "not models"` to skip the tests that need the model files, as CI does.
 
 The tests build synthetic pages with `tools/make_test_page.py` and use the `fake` translator. `test_lm_studio_translates_a_page` uses the real endpoint and skips when it is unreachable.
 
