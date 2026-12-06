@@ -35,7 +35,7 @@ Browser end-to-end tests drive Chromium over CDP (`CHROMIUM` env var overrides t
 
 ## Architecture
 
-`docs/architecture.md` walks one page end to end with file:line references; `docs/contract.md` is the HTTP API and the extension's page/site behavior; `docs/decisions.md` records why things work as they do and what was tried and dropped. Read decisions.md before changing translation, detection or lettering behavior.
+`docs/contract.md` is the HTTP API and the extension's page/site behavior; `docs/decisions.md` records why things work as they do and what was tried and dropped. Read decisions.md before changing translation, detection or lettering behavior.
 
 **Extension.** Only the service worker (`background.ts`) talks to the server. It holds the job queue (2 in flight, nearest page first), fetches originals with the browser's session (hedged mirrors, stall timeouts, refuses local-network URLs), polls `/v1/health` during outages, and sends renders to tabs as base64 over a port. The content script (`content.ts`) never calls the server: its requests carry the web page's origin, which the server refuses. It finds page images, tracks per-image job state, swaps `img.src`, and draws the status chip, Alt peek, and the report/retranslate pick modes. Site adapters (`adapter.ts`, `adapters.ts`) decide which images are pages, the `contextKey` naming a work, `pageKey`, mirrors and prefetch. Private adapters compile in from gitignored `extension/adapters.local/` or `$YOMIKAE_ADAPTERS` via the `#adapter` import and the plugin in `build.mjs` (`docs/adapters.md`). `site-modes.ts` must stay free of `tldts` so the content script doesn't carry the suffix list.
 
@@ -55,9 +55,21 @@ Browser end-to-end tests drive Chromium over CDP (`CHROMIUM` env var overrides t
 - No code comments. Keep pragmas such as `# noqa`. Match the surrounding style.
 - Never commit model weights, fonts beyond the bundled ones, datasets, benchmark pages, reports, or manga images of any kind. Tests use synthetic pages only.
 - Site adapters in the repo only for legitimate platforms where artists publish their own work (currently pixiv and X). Anything else stays in `adapters.local/`.
-- Update the docs a change touches: `docs/contract.md` for the HTTP API or extension behavior, `server/README.md` for env vars and pipeline stages, `docs/decisions.md` for behavior choices.
+- Update the docs a change touches: `docs/contract.md` for the HTTP API or extension behavior, `server/README.md` for env vars, `docs/decisions.md` for behavior choices.
 - Commit messages and PR titles are Conventional Commits, max 100 chars, no trailing period, checked by `.github/scripts/check-commit-message.sh` (enable locally with `git config core.hooksPath .githooks`). Scopes: `server`, `extension`, `detect`, `ocr`, `translate`, `inpaint`, `typeset`, `adapters`, `bench`, `docs`, `ci`, `deps`. Use `!` for breaking changes to the HTTP contract.
 
 ## Measuring quality changes
 
-Changes to translation or lettering need before/after numbers (`docs/benchmarks.md`). `tools/benchmark.py` runs the whole pipeline on held-out pages. `tools/translation_bench.py` scores translation alone on OpenMantra (needs the `bench` extra). `tools/eval_pages.py` is for checks on development pages while you work. Keep pages and run output outside the repo. Don't debug from held-out renders or tune thresholds against them. Compare typesetting with `--replay` so translations stay fixed. Use the same dialogue font in both checkouts (Anime Ace is gitignored, so link it into worktrees). Treat a COMET gap under ~0.01 as noise.
+Changes to translation or lettering need before/after numbers against a run of the base commit with the same translator. All tools are in `server/tools/` and run from `server/`; datasets, pages and run output stay outside the repo.
+
+- `benchmark.py PAGES_DIR --out-root RUNS_DIR --label NAME` runs the whole pipeline on held-out pages (one subfolder per work); fill in `review.json`, then rerun with `--score`. `--replay RUN_DIR` reuses an earlier run's translations, `--device cpu` hides the GPU, `--limit N` for a smoke run.
+- `translation_bench.py` scores translation alone on OpenMantra (needs the `bench` extra, `uv sync --extra bench`).
+- `eval_pages.py PAGES_DIR OUT_DIR [--baseline DIR] [--replay SUMMARY]` is for development pages while you work.
+
+Pitfalls:
+- Don't debug from held-out renders or tune thresholds against them.
+- Compare typesetting with `--replay` so translations stay fixed; wording varies a lot between runs.
+- Use the same dialogue font in both checkouts: Anime Ace is gitignored, so link `server/fonts/animeace2_reg.ttf` into worktrees and check `dialogue_font` in `meta.json`.
+- Run tools with `PYTHONPATH=$PWD` in a worktree, and label GPU vs CPU timings (`meta.json` records the device).
+- Load only one model at a time in LM Studio; a second one causes intermittent HTTP 400 "Channel Error".
+- Treat a COMET gap under ~0.01 as noise, and read the samples rather than trusting COMET alone.

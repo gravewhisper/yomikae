@@ -10,7 +10,7 @@ The LaMa inpainting network in `server/yomikae/lama.py` is adapted from [advimma
 
 Several techniques come from [zyddnys/manga-image-translator](https://github.com/zyddnys/manga-image-translator): refining the text mask with a dense CRF and growing it by glyph size, retrying a misaligned translation batch in halves, keeping English at least as large as the source lettering, and two detection recall passes. Yomikae's code for them was written from a description of their behavior, and contains no code from that project. [decisions.md](decisions.md#mit-license) explains how.
 
-The typesetting rules follow AnonBlack's Typesetting Guide. [typesetting-notes.md](typesetting-notes.md) maps each rule to the code.
+The typesetting rules follow AnonBlack's Typesetting Guide.
 
 ## Models
 

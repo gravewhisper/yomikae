@@ -10,7 +10,7 @@ Thanks for helping. Yomikae is a small project, so the process is light.
 
 ## Set up
 
-Follow the README's [Install](README.md#install) steps. [docs/architecture.md](docs/architecture.md) walks through the layout and follows one page from the browser to the server and back.
+Follow the README's [Install](README.md#install) steps.
 
 ## Make a change
 
@@ -21,7 +21,7 @@ Follow the README's [Install](README.md#install) steps. [docs/architecture.md](d
    - Extension, from `extension/`: `pnpm test`, `pnpm typecheck` and `pnpm build`
    - Browser tests, from `extension/` after `pnpm build`: `node tools/e2e-<name>.mjs "$(mktemp -d)"`
 4. Update the docs the change touches, such as `docs/contract.md` for the HTTP API, and raise `PIPELINE_VERSION` in `server/yomikae/pipeline.py` when the output changes.
-5. If you change translation or lettering, measure it as [docs/benchmarks.md](docs/benchmarks.md) describes, and put the before and after numbers in the pull request.
+5. If you change translation or lettering, measure it with `server/tools/benchmark.py` or `server/tools/translation_bench.py`, and put the before and after numbers in the pull request.
 6. Open a pull request against `main`.
 
 CI runs the extension checks, ruff on the server with the rules in `server/pyproject.toml`, the commit message check, and the server tests that need no models on every pull request. Tests marked `models` need the model files and take about 40 minutes on GitHub's machines, so CI skips them. Run the whole suite yourself before you open a pull request.

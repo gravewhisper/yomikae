@@ -27,7 +27,7 @@ Yomikae does the image work on your computer and hands the Japanese text to a tr
 | **Cost** | Free | Uses your subscription's limit | Uses Codex's monthly allowance |
 | **Privacy** | Nothing leaves your computer | Page text goes to Anthropic | Page text goes to OpenAI |
 
-Page images never leave your computer with any of them. [docs/translators.md](docs/translators.md) has the details. With a smaller GPU, [docs/models.md](docs/models.md) suggests smaller models and [docs/performance.md](docs/performance.md) shows how to move work to the CPU.
+Page images never leave your computer with any of them. With a smaller GPU, load a smaller model in LM Studio, or move the image models to the CPU with `YOMIKAE_DETECT_DEVICE=cpu` or `YOMIKAE_LOW_VRAM=1`. [server/README.md](server/README.md#configuration) lists every setting.
 
 ## Install
 
@@ -126,7 +126,7 @@ lms load google/gemma-4-12b -y
 lms server start
 ```
 
-For other models, see [docs/models.md](docs/models.md).
+Any OpenAI-compatible endpoint and model work; set `YOMIKAE_OPENAI_BASE_URL` and `YOMIKAE_OPENAI_MODEL`.
 
 </details>
 
@@ -156,7 +156,7 @@ Done. Pages turn into English as you read.
 
 **Next time**, just start the server again (and LM Studio, if you use it). The extension stays installed.
 
-> **A page failed or keeps waiting?** Hover it to see why. With Claude or Codex, `Not logged in` or a usage limit means you're signed out or out of usage. Run `claude` or `codex` to fix it. Waiting pages then continue on their own, and a failed page needs **Retry**. [docs/troubleshooting.md](docs/troubleshooting.md) covers the rest.
+> **A page failed or keeps waiting?** Hover it to see why. With Claude or Codex, `Not logged in` or a usage limit means you're signed out or out of usage. Run `claude` or `codex` to fix it. Waiting pages then continue on their own, and a failed page needs **Retry**. [Troubleshooting](#troubleshooting) covers the rest.
 
 ### Optional: the Anime Ace font
 
@@ -174,7 +174,19 @@ Dialogue is set in Shantell Sans by default. Anime Ace 2 is the usual manga lett
 - If the server stops, pages show "Waiting for server…" and continue when it comes back.
 - The server caches every translated page on disk, so a page you have read before loads at once.
 
-[docs/troubleshooting.md](docs/troubleshooting.md) covers the common problems.
+## Troubleshooting
+
+Hover a page to see its chip. Hovering the chip's status shows the full error.
+
+- **"No access to" a host.** Click the toolbar icon and click **Allow access**, or switch **Translate** off and on for the site. The page retries by itself.
+- **"Waiting for server…"** The server isn't running, or the translator behind it isn't answering. Start the server, and check that LM Studio has the model loaded (`lms ps`) or that `claude` or `codex` is on the server's `PATH`. Waiting pages continue by themselves.
+- **"Translation failed".** Read the error in the chip. A timeout usually means the model is thinking first or no longer fits on the GPU: keep `YOMIKAE_OPENAI_REASONING_EFFORT` at `none`. `exceeds the available context size` means LM Studio needs a larger context, such as `lms load <model> -c 16384`. For anything else, look in the server's terminal, then click **Retry**.
+- **The Translate chip never appears.** Check that **Translate** is on for the site and that the site is in click mode. On sites without an adapter, the chip appears only on images at least 200 px on each side.
+- **The screen stutters while you read.** The GPU is nearly full. Keep 1 to 2 GB free in `nvidia-smi`, with a shorter LM Studio context, `YOMIKAE_DETECT_DEVICE=cpu` or `YOMIKAE_LOW_VRAM=1`.
+- **Sites are switched off after you moved the extension folder.** Chrome treats a moved unpacked extension as a new one. Remove the old entry, load the folder again, and switch the sites back on.
+- **Text in a tiny bubble is small.** That's by design: lettering never leaves its bubble. Hold **Alt** to read the original.
+
+If a page keeps going wrong, report it with **Report** in its chip (or **Alt+R**). The report stays on your computer.
 
 ## Sites
 
@@ -182,7 +194,7 @@ Yomikae has built-in adapters for pixiv and X (x.com and twitter.com). An adapte
 
 Any other site works in click-to-translate mode. Hover an image that is at least 200 px on each side and click **Translate** in its chip. In the popup you can switch a site to translate every page automatically.
 
-[docs/sites.md](docs/sites.md) describes each adapter and its limits. [docs/adapters.md](docs/adapters.md) explains how to write one for another site.
+[docs/adapters.md](docs/adapters.md) explains how to write an adapter for another site.
 
 ## How it works
 
@@ -195,7 +207,7 @@ The extension finds page images, fetches them with your browser session, and pos
 5. Plain bubbles are filled with their own color. Text on screentone or art is erased with a manga-tuned LaMa model.
 6. The English is set in the balloon's shape. Shouts are set larger in Bangers.
 
-[server/README.md](server/README.md#pipeline) describes each stage in detail. [docs/contract.md](docs/contract.md) is the HTTP API and the extension's behavior.
+[docs/contract.md](docs/contract.md) is the HTTP API and the extension's behavior.
 
 ## Security
 
@@ -214,18 +226,13 @@ These are planned but not built yet:
 
 ## More docs
 
-- [Translators](docs/translators.md) covers the local, Claude and Codex translators and their settings.
-- [Picking a translation model](docs/models.md) suggests models for each amount of graphics memory and lists the ones measured so far.
-- [Speed and graphics memory](docs/performance.md) shows where a page's time goes and the settings that trade speed for memory.
-- [Troubleshooting](docs/troubleshooting.md) covers common problems and how to report a bad page.
-- [Measuring a change](docs/benchmarks.md) explains the two benchmark tools and how far to trust their numbers.
-- [Architecture](docs/architecture.md) walks through the extension and the server, follows one page from the browser to the server and back, and sums up the main design choices.
+- [Server settings](server/README.md#configuration) lists every `YOMIKAE_*` environment variable, including the translator settings.
 - [Design decisions](docs/decisions.md) records why Yomikae works the way it does and what was tried and dropped.
 - [Credits and licenses](docs/credits.md) lists the code, models, fonts, and libraries Yomikae uses.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change, run the tests, and the rules for contributors. [docs/architecture.md](docs/architecture.md) covers the layout.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change, run the tests, and the rules for contributors.
 
 ## License
 
